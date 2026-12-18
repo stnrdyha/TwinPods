@@ -11,20 +11,21 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "MultiOut", "target-membership": [ "MultiOut" ] },
+    { "path": "TwinPods-Info.plist" },
+    { "kind": "folder", "path": "MultiOut", "target-membership": [ "TwinPods" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/MultiOut.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/TwinPods.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "MultiOut",
+      "name": "TwinPods",
       "id": "000000000000000100000000",
-      "product": "Products/MultiOut.app",
+      "product": "Products/TwinPods.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -40,8 +41,10 @@
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "INFOPLIST_KEY_CFBundleDisplayName": "MultiOut",
+        "INFOPLIST_FILE": "TwinPods-Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "TwinPods",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.utilities",
+        "INFOPLIST_KEY_LSUIElement": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]": "YES",

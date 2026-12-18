@@ -10,12 +10,23 @@ struct ContentView: View {
     @State private var devices: [AudioDevice] = []
     @State private var selectedIDs: Set<AudioDeviceID> = []
     @State private var aggregateDeviceID: AudioDeviceID?
+    @State private var masterVolume: Float = 0.8
     @State private var statusMessage: String = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Pilih Perangkat Audio")
-                .font(.headline)
+            HStack {
+                Text("TwinPods")
+                    .font(.headline)
+                Spacer()
+                Button("Keluar") {
+                    stopMultiOutput()
+                    NSApplication.shared.terminate(nil)
+                }
+                .buttonStyle(.plain)
+                .foregroundColor(.secondary)
+                .font(.caption)
+            }
 
             List(devices) { device in
                 Toggle(device.name, isOn: Binding(
@@ -30,6 +41,25 @@ struct ContentView: View {
                 ))
             }
             .listStyle(.inset)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Volume")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                HStack(spacing: 8) {
+                    Image(systemName: "speaker.fill")
+                        .foregroundColor(.secondary)
+                    Slider(value: Binding(
+                        get: { masterVolume },
+                        set: { newValue in
+                            masterVolume = newValue
+                            updateAllVolumes(to: newValue)
+                        }
+                    ), in: 0...1)
+                    Image(systemName: "speaker.wave.3.fill")
+                        .foregroundColor(.secondary)
+                }
+            }
 
             if !statusMessage.isEmpty {
                 Text(statusMessage)
@@ -58,14 +88,13 @@ struct ContentView: View {
             }
         }
         .padding()
-        .frame(width: 340, height: 340)
+        .frame(width: 340, height: 380)
         .onAppear {
             devices = getOutputDevices()
         }
     }
 
     func startMultiOutput() {
-        // Hapus Multi-Output lama jika sebelumnya sudah pernah dibuat
         if let oldID = aggregateDeviceID {
             AudioHardwareDestroyAggregateDevice(oldID)
             aggregateDeviceID = nil
@@ -82,6 +111,7 @@ struct ContentView: View {
         }
 
         aggregateDeviceID = newID
+        updateAllVolumes(to: masterVolume)
         statusMessage = "Aktif! Audio keluar ke \(orderedIDs.count) perangkat."
     }
 
@@ -92,7 +122,15 @@ struct ContentView: View {
             statusMessage = "Mode multi-output dihentikan."
         }
     }
+
+    func updateAllVolumes(to volume: Float) {
+        for id in selectedIDs {
+            setDeviceVolume(deviceID: id, volume: volume)
+        }
+    }
 }
+
+// MARK: - CoreAudio Helpers
 
 func createMultiOutputDevice(from deviceIDs: [AudioDeviceID]) -> AudioDeviceID? {
     let uids = deviceIDs.compactMap { getDeviceUID(deviceID: $0) }
@@ -101,7 +139,6 @@ func createMultiOutputDevice(from deviceIDs: [AudioDeviceID]) -> AudioDeviceID? 
     let subDevices: [[String: Any]] = uids.enumerated().map { index, uid in
         [
             kAudioSubDeviceUIDKey: uid,
-            // Drift compensation membantu perangkat Bluetooth tetap sinkron
             kAudioSubDeviceDriftCompensationKey: index > 0 ? 1 : 0
         ]
     }
@@ -132,6 +169,27 @@ func setDefaultOutputDevice(deviceID: AudioDeviceID) -> Bool {
         &address, 0, nil, dataSize, &id
     )
     return status == noErr
+}
+
+func setDeviceVolume(deviceID: AudioDeviceID, volume: Float32) {
+    let clamped = max(0.0, min(1.0, volume))
+    for element: UInt32 in [0, 1, 2] {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyVolumeScalar,
+            mScope: kAudioDevicePropertyScopeOutput,
+            mElement: element
+        )
+        var isSettable: DarwinBoolean = false
+        if AudioObjectHasProperty(deviceID, &address),
+           AudioObjectIsPropertySettable(deviceID, &address, &isSettable) == noErr,
+           isSettable.boolValue {
+            var value = clamped
+            AudioObjectSetPropertyData(
+                deviceID, &address, 0, nil,
+                UInt32(MemoryLayout<Float32>.size), &value
+            )
+        }
+    }
 }
 
 func getDeviceUID(deviceID: AudioDeviceID) -> String? {
