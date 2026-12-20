@@ -11,7 +11,7 @@ A lightweight **macOS Menu Bar** app to play audio through multiple external out
 - **Per-Device or Master Volume:** Toggle **Adjust volume per device** to control each device individually (with sample rate and volume %), or uncheck to use one **Master Volume** slider.
 
 ## Download & Install
-1. Download the latest `TwinPods.zip` from [GitHub Releases](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Fstnrdyha%2FTwinPods%2Freleases%2Flatest).
+1. Download the latest `TwinPods.zip` from [GitHub Releases](https://github.com/stnrdyha/TwinPods/releases/tag/TwinPodsv1.0.0).
 2. Unzip and drag **`TwinPods.app`** into **`/Applications`**.
 3. If macOS blocks the first launch, right-click **`TwinPods.app` → Open**, or run:
    ```bash
