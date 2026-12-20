@@ -1,22 +1,32 @@
 # TwinPods
 
-A lightweight **macOS Menu Bar** app for playing audio through multiple output devices (including Bluetooth headphones and speakers) simultaneously—with a clean, simple interface.
+A lightweight **macOS Menu Bar** app to play audio through multiple external output devices (Bluetooth headphones, TWS, speakers, or wired headsets) at the same time.
 
-TwinPods uses macOS's built-in **Core Audio** framework to automatically create and manage a *Multi-Output Device*, so you don't have to set it up manually in *Audio MIDI Setup*.
+<img width="293" height="293" alt="TwinPods-icon" src="https://github.com/user-attachments/assets/821b2fe9-7a60-4d6e-8135-39ba0b1a75ce" />
+<img width="386" height="293" alt="image" src="https://github.com/user-attachments/assets/2d9f0595-052d-496f-9168-651d3e156e52" />
 
-## Key Features
-- **Menu Bar App:** Runs as a lightweight icon in the top macOS Menu Bar and stays hidden from the Dock.
-- **Automatic Device Detection:** Lists all connected audio output devices (speakers, wired headphones, Bluetooth earphones).
-- **Instant Multi-Output:** Combines 2 or more audio devices in one click with *drift compensation* enabled for better sync.
-- **Master Volume Control:** Adjusts the volume of all selected devices directly from an in-app slider (handy since macOS keyboard volume keys are disabled in *Multi-Output* mode).
-- **Clean Teardown:** Automatically removes the temporary *Multi-Output Device* when stopped or when you quit the app.
+## Features
+- **Menu Bar App:** Lives in the top Menu Bar (`shareplay` when active, `shareplay.slash` when idle) and stays hidden from the Dock.
+- **External Devices Only:** Automatically hides built-in Mac speakers and old aggregate devices.
+- **Per-Device or Master Volume:** Toggle **Adjust volume per device** to control each device individually (with sample rate and volume %), or uncheck to use one **Master Volume** slider.
 
-## Requirements
-- **macOS** with SwiftUI `MenuBarExtra` support (macOS 13 Ventura or later)
-- **Xcode** (to build from source)
-- At least 2 audio output devices (Bluetooth or wired)
+## Download & Install
+1. Download the latest `TwinPods.zip` from [GitHub Releases](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Fstnrdyha%2FTwinPods%2Freleases%2Flatest).
+2. Unzip and drag **`TwinPods.app`** into **`/Applications`**.
+3. If macOS blocks the first launch, right-click **`TwinPods.app` → Open**, or run:
+   ```bash
+   xattr -cr /Applications/TwinPods.app
+   ```
+4. *(Optional)* Add it under **System Settings → General → Login Items & Extensions → Open at Login**.
 
-## Getting Started & Build
+## Usage
+1. Click the **TwinPods** icon in the Menu Bar.
+2. Check at least **2 devices** (click **Refresh** if a device was just connected).
+3. Click **Play Together**.
+4. Adjust levels using the per-device sliders or **Master Volume**.
+5. Click **Stop** to disconnect the Multi-Output device, or **Quit** to close the app.
+
+## Build from Source
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/stnrdyha/TwinPods.git
@@ -28,28 +38,9 @@ TwinPods uses macOS's built-in **Core Audio** framework to automatically create 
    - **Info:** Set `Application is agent (UIElement)` to `YES` to hide the app icon from the Dock.
 4. **Build & Run:** Press `Cmd + R` to launch the app directly from Xcode.
 
-### Installing to Applications
-1. In Xcode, press `Cmd + B` to build the project.
-2. Go to **Product → Show Build Folder in Finder**.
-3. Open **`Products → Debug`** (or `Release`).
-4. Drag `TwinPods.app` into your **`/Applications`** folder.
-5. *(Optional)* Add `TwinPods.app` under **System Settings → General → Login Items & Extensions → Open at Login** to launch it automatically at startup.
-
-## Usage
-1. Click the **TwinPods** icon in the top-right Menu Bar.
-2. Toggle on at least **2 audio devices** (click **Muat Ulang** / Refresh if a device was just connected).
-3. Click **Putar Bersama** (Play Together).
-4. Use the **Volume** slider inside the popover to control output level.
-5. Click **Hentikan** (Stop) when finished to clean up the Multi-Output device, or **Keluar** (Quit) to close the app.
-
-## Technical Notes
-- **Bluetooth Latency:** Pairing two Bluetooth devices with different brands or codecs may introduce slight audio delay between them due to macOS Bluetooth protocol limitations.
-- **Main Sub-Device:** The first selected device in the list acts as the *main sub-device*, while all additional devices run with *drift compensation* enabled.
-
-## Roadmap
-- [ ] Individual volume sliders per connected device
-- [ ] Automatic live listener for device connect/disconnect events
-- [ ] Saved favorite device presets
+## Notes
+- Mixing two Bluetooth devices from different brands or codecs may introduce slight audio delay due to macOS Bluetooth limitations.
+- Requires **macOS 13 Ventura** or later.
 
 ## License
-Free to use and modify for personal projects and learning.
+[MIT License](https://www.google.com/search?q=LICENSE)
